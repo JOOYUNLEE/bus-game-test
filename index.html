@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ANYANG BUS QUIZ | 안양 버스 노선 퀴즈</title>
+<meta name="theme-color" content="#f4f5ef">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="안양버스퀴즈">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b8a3d'/%3E%3Ctext x='90' y='125' font-size='96' text-anchor='middle'%3E%F0%9F%9A%8C%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%9A%8C%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4f5ef;
+  --panel:#ffffff;
+  --ink:#1b1d1a;
+  --muted:#6d7168;
+  --line:#dfe0d6;
+  --accent:#0b8a3d;
+  --accent-soft:#e6f4ea;
+  --wrong:#c8372d;
+  --wrong-soft:#fbeae8;
+  --yellow:#f5b301;
+  --soft:#f8f9f3;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14161a;--panel:#1d2025;--ink:#eceee9;--muted:#9aa094;--line:#31353c;
+    --accent:#34c26a;--accent-soft:#1c3326;--wrong:#ef6a5c;--wrong-soft:#3a2320;--soft:#23262c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14161a;--panel:#1d2025;--ink:#eceee9;--muted:#9aa094;--line:#31353c;
+  --accent:#34c26a;--accent-soft:#1c3326;--wrong:#ef6a5c;--wrong-soft:#3a2320;--soft:#23262c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overscroll-behavior-y:contain}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  line-height:1.55;
+  min-height:100vh;min-height:100dvh;
+  display:flex;justify-content:center;
+  padding:calc(18px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
+          calc(40px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  -webkit-text-size-adjust:100%;
+  -webkit-user-select:none;user-select:none;
+  touch-action:manipulation;
+}
+.wrap{width:100%;max-width:560px}
+button{font-family:inherit;touch-action:manipulation}
+@media (max-width:400px){
+  .cur{font-size:20px}
+  .opt{font-size:13.5px;padding:12px 12px}
+  .route{padding:10px 11px}
+}
+
+header.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.logo{
+  width:34px;height:34px;border-radius:9px;background:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-size:19px;
+}
+.brand{font-weight:800;letter-spacing:-.02em;font-size:16px}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.06em}
+
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin-bottom:12px;
+}
+h1{font-size:21px;margin:0 0 6px;letter-spacing:-.03em}
+.lead{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+.label{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+
+/* route list */
+.routes{display:flex;flex-direction:column;gap:8px}
+.route{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+  background:var(--panel);border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;
+  font:inherit;color:inherit;transition:border-color .12s,background .12s;
+}
+.route:hover{border-color:var(--muted)}
+.route.on{border-color:var(--accent);background:var(--accent-soft)}
+.no{
+  min-width:52px;height:30px;border-radius:7px;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;
+}
+.route.blue .no{background:#20558a}
+.route.green .no{background:#0b8a3d}
+.route.lime .no{background:#4d9c2f}
+.route.red .no{background:#c8372d}
+.rinfo{flex:1;min-width:0}
+.rname{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmeta{font-size:11.5px;color:var(--muted)}
+
+/* segmented */
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{
+  flex:1;min-width:74px;padding:9px 6px;border-radius:9px;border:1.5px solid var(--line);
+  background:var(--panel);font:inherit;font-size:13px;cursor:pointer;color:var(--muted);transition:.12s;
+}
+.seg button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+
+.btn{
+  width:100%;padding:14px;border:0;border-radius:11px;background:var(--accent);color:#fff;
+  font:inherit;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:-.01em;
+}
+.btn:disabled{background:#c3c7bc;cursor:not-allowed}
+.btn.ghost{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
+
+/* quiz */
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:9px}
+.bar{height:5px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar > i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:3px 10px}
+.badge.blue{background:#20558a}.badge.green{background:#0b8a3d}.badge.lime{background:#4d9c2f}.badge.red{background:#c8372d}
+
+.trail{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:14px 0 4px;font-size:12px;color:var(--muted)}
+.trail .dot{width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.5;flex-shrink:0}
+.cur{
+  margin:6px 0 4px;font-size:23px;font-weight:800;letter-spacing:-.035em;line-height:1.3;
+}
+.ask{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+.ask b{color:var(--ink)}
+
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  display:flex;align-items:center;gap:11px;text-align:left;width:100%;
+  padding:13px 14px;border:1.5px solid var(--line);border-radius:11px;background:var(--panel);
+  font:inherit;font-size:14.5px;cursor:pointer;color:inherit;transition:.12s;letter-spacing:-.01em;
+}
+.opt:hover:not(:disabled){border-color:var(--muted)}
+.opt .k{
+  width:22px;height:22px;border-radius:6px;background:var(--soft);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex-shrink:0;
+}
+.opt.ok{border-color:var(--accent);background:var(--accent-soft)}
+.opt.ok .k{background:var(--accent);color:#fff}
+.opt.no{border-color:var(--wrong);background:var(--wrong-soft)}
+.opt.no .k{background:var(--wrong);color:#fff}
+.opt:disabled{cursor:default}
+.opt.dim{opacity:.45}
+
+.fb{margin-top:14px;font-size:13.5px;font-weight:700;min-height:20px}
+.fb.g{color:var(--accent)}.fb.r{color:var(--wrong)}
+.fb span{font-weight:500;color:var(--muted)}
+
+/* result */
+.score{text-align:center;padding:6px 0 14px}
+.score .big{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.score .big em{font-style:normal;font-size:22px;color:var(--muted);font-weight:600}
+.stats{display:flex;gap:8px;margin:14px 0 4px}
+.stat{flex:1;background:var(--soft);border-radius:10px;padding:11px 8px;text-align:center}
+.stat b{display:block;font-size:18px;letter-spacing:-.02em}
+.stat span{font-size:11px;color:var(--muted)}
+.review{margin-top:6px;display:flex;flex-direction:column;gap:7px}
+.rv{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px}
+.rv .q{color:var(--muted);margin-bottom:3px}
+.rv .a{display:flex;gap:8px;flex-wrap:wrap}
+.rv .a s{color:var(--wrong);text-decoration-thickness:1px}
+.rv .a b{color:var(--accent)}
+.hide{display:none}
+footer{text-align:center;font-size:11px;color:var(--muted);margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo">🚌</div>
+    <div class="brand">ANYANG BUS QUIZ<small>안양 버스 노선 퀴즈</small></div>
+  </header>
+
+  <!-- ===== START ===== -->
+  <section id="start">
+    <div class="card">
+      <h1>다음 정류장은 어디일까요?</h1>
+      <p class="lead">안양을 지나는 버스 4개 노선의 실제 정류장 순서로 출제됩니다. 현재 정류장을 보고 <b>바로 다음 정류장</b>을 4개 보기 중에서 고르세요.</p>
+      <p class="label">노선 선택</p>
+      <div class="routes" id="routeList"></div>
+    </div>
+
+    <div class="card">
+      <p class="label">문항 수</p>
+      <div class="seg" id="segCount">
+        <button data-v="10" class="on">10문항</button>
+        <button data-v="20">20문항</button>
+        <button data-v="30">30문항</button>
+      </div>
+      <p class="label" style="margin-top:16px">난이도</p>
+      <div class="seg" id="segDiff">
+        <button data-v="easy">쉬움</button>
+        <button data-v="normal" class="on">보통</button>
+        <button data-v="hard">어려움</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin:9px 0 0" id="diffHint">보기에 인접 정류장과 먼 정류장이 섞여 나옵니다.</p>
+    </div>
+
+    <button class="btn" id="go">퀴즈 시작</button>
+  </section>
+
+  <!-- ===== QUIZ ===== -->
+  <section id="quiz" class="hide">
+    <div class="hud">
+      <span id="hudLeft">1 / 10</span>
+      <span id="hudRight">🔥 0연속 · 0점</span>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+
+    <div class="card">
+      <span class="badge" id="qBadge">1번</span>
+      <div class="trail" id="trail"></div>
+      <div class="cur" id="curStop">평촌역</div>
+      <div class="ask">이 정류장 <b>다음</b> 정류장은?</div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb"></div>
+    </div>
+
+    <button class="btn ghost" id="quit">그만두기</button>
+  </section>
+
+  <!-- ===== RESULT ===== -->
+  <section id="result" class="hide">
+    <div class="card">
+      <div class="score">
+        <div class="big" id="rScore">0<em>점</em></div>
+        <div style="color:var(--muted);font-size:13px;margin-top:6px" id="rTitle">수고하셨습니다</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="rAcc">0%</b><span>정확도</span></div>
+        <div class="stat"><b id="rCorrect">0/0</b><span>정답</span></div>
+        <div class="stat"><b id="rCombo">0</b><span>최대 연속</span></div>
+      </div>
+    </div>
+
+    <div class="card" id="reviewCard">
+      <p class="label">틀린 문제 다시 보기</p>
+      <div class="review" id="review"></div>
+    </div>
+
+    <button class="btn" id="again">다시 도전</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost" id="home">노선 다시 고르기</button>
+  </section>
+
+  <footer>
+    정류장 순서는 공공데이터포털·나무위키 노선 정보를 기준으로 정리했으며, 실제 운행과 다를 수 있습니다.<br>6-2번은 주요 정류장만 반영했습니다.<br>
+    METRO TYPING 형식을 참고해 만든 비상업적 팬 게임입니다.
+  </footer>
+</div>
+
+<script>
+/* ================= 노선 데이터 (편도 기준) ================= */
+const ROUTES = [
+  {
+    id:"900", no:"900", color:"blue", from:"경희대학교(수원)", to:"보라매공원(서울)", note:"수원 900번 · 성우운수",
+    stops:["경희대학교","영일중학교.수원출입국외국인청","동수원세무소.영통역2번출구","영통역7번출구.영덕고등학교","신나무실아파트","벽적골주공아파트","우성아파트","망포역7번출구.벽적골8단지","망포역4번출구.영통2동행정복지센터","망포그대가프리미어.쌍용아파트","래미안영통마크원2단지.영통아이파크캐슬1단지","래미안영통마크원1단지.신동수변공원","곡반초등학교","선일초등학교","이마트","수원버스터미널","남수원초등학교","세류2동행정복지센터","세류사거리","새터마을","세류중학교.아세아시멘트","센트럴어반시티","수원역10번출구.역전시장","수원역7번출구.AK플라자","고등동구터미널","고등동사거리","수원여고.푸르지오자이","병무청입구.한국소방안전원경기지부","글로벌청소년드림센터","화서문로터리","화서문.장안공원","장안공원","장안문","KT수원지사.국민연금북수원지사","수원종합운동장.수원시체육회관.아너스빌위즈","수원KT위즈파크.경기도청소년활동진흥상담복지센터","한일타운.경기일보.홈플러스","수일여중.대우건설기술연구원.경기도교육청미래과학교육원","수일중학교","한국가스안전공사.택시공제조합","삼익아파트.광교산입구","경기도인재개발원.연구원.여성가족재단","지지대교차로","골사그네","통미마을","의왕소방서.솔거원효아파트","고천동주민센터","고천.의왕시청","서해그랑블","오전동주민센터","의왕지구대.글로벌도서관","의왕더샵캐슬아파트.가구단지입구","현대.대림아파트","호계3동행정복지센터","호계사거리.호계전통시장.윌스기념병원","호계종합시장","무궁화태영아파트.평촌더샵아이파크","무궁화코오롱.건영아파트","무궁화한양아파트.방축사거리","목련마을","범계사거리","부흥고등학교","관악타운","이마트.비산사거리.평촌래미안푸르지오2문","대림대학","양명고.양명여고.대우아파트","관악장애인종합복지관","안양예술공원입구.아르테자이후문","안양예술공원","관악역","한마음선원.관악역이안아파트","대림.LG.힐스테이트아파트","석수역","시흥유통센터","박미삼거리.국립전통예술중고","시흥사거리","금천구청.금천경찰서","말미고개.금천소방서","금천우체국","문성초등학교","구로디지털단지역","동작상떼빌아파트","신대방경남아파트","신대방현대아파트","보라매공원"]
+  },
+  {
+    id:"6-2", no:"6-2", color:"green", from:"경인교대정문", to:"금정역", note:"안양 마을버스 6-2번 · 호계운수 (주요 정류장)",
+    stops:["경인교대정문","경인교대후문","정심여자정보산업고","삼막교","관악역","안양예술공원","대림대학교","비산사거리","경기게임마이스터고등학교","동안구청","범계역","범계중학교","무궁화태영아파트","금성마을","호계사거리","안양국제유통단지.홈플러스","LS어린이집","금정역호계푸르지오아파트","안양2차SK-V1","안양SK-V1","LS타워","금정역","금정역1번출구.AK플라자"]
+  },
+  {
+    id:"5713", no:"5713", color:"lime", from:"안양비산동", to:"신촌기차역", note:"서울 지선버스 5713번",
+    stops:["비산체육공원","안양인라인경기장","종합운동장수영장.비산동교회","종합운동장","삼호아파트.평촌우리병원","동양월드타워","e편한세상아파트","삼성래미안아파트","비산사거리.이마트","비산로제비앙","대림대학","양명고.양명여고.대우아파트","관악장애인종합복지관","장애인복지회관후문","안양예술공원입구.아르테자이후문","안양예술공원","관악역","한마음선원.관악역이안아파트","대림.LG.힐스테이트아파트","석수역","시흥유통센터","박미삼거리.국립전통예술중고","시흥사거리","금천구청.금천경찰서","말미고개.금천소방서","금천우체국","문성초등학교.금천가족문화센터","구로디지털단지역","동작상떼빌아파트","신대방경남아파트","KT대방지사.썬프라자","신길주유소","신풍역5번출구.베뉴비안","신길힐스테이트클래시안아파트","우신초등학교","영등포공원.영등포문화원","한국경제인협회","한국거래소","삼부아파트","여의나루역2번.한강버스선착장","여의도순복음교회","광흥창역.서강동주민센터","창전현대홈타운","신촌로터리","신촌오거리.2호선신촌역","신촌기차역"]
+  },
+  {
+    id:"5626", no:"5626", color:"lime", from:"안양비산동", to:"온수동종점", note:"서울 지선버스 5626번",
+    stops:["비산체육공원","안양인라인경기장","종합운동장수영장.비산동교회","종합운동장","삼호아파트.평촌우리병원","동양월드타워","e편한세상아파트","삼성래미안아파트","비산사거리.이마트","안양역푸르지오더샵.비산대교","우체국사거리.안양초교.중화한방병원","남부시장","안양1번가.안양역","대동문고.댕리단길","안양여중고","만안초교","안양예술공원지하도","삼성.세림아파트","안양예술공원","관악역","한마음선원.관악역이안아파트","대림.LG.힐스테이트아파트","석수역","시흥유통센터","박미삼거리.국립전통예술중고","시흥사거리","금천구청.금천경찰서","말미고개.금천소방서","금천우체국","남문시장.청춘삘딩","독산고개.금천구가족문화센터","삼부르네상스.효성아파트","가리봉파출소","디지털단지오거리","가리봉시장","남구로역","구로시장","구로4동우체국.고대구로병원정문","고대구로병원후문","구로구청","구로역·NC신구로점","구일역.중앙유통상가","동양미래대학.구로성심병원","개봉역.영화아파트","경인중학교.개봉사거리","오류1동주민센터.오류문화센터","오류동역","오류지구대.텃골","연세중앙교회","궁동청소년문화의집","우신중고등학교","온수역","온수동종점"]
+  },
+];
+
+/* ================= 상태 ================= */
+const state = { routes:new Set(["900"]), count:10, diff:"normal", qs:[], i:0, score:0, combo:0, maxCombo:0, correct:0, wrongs:[], locked:false };
+
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random()*n);
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+/* ================= 시작 화면 ================= */
+function renderRoutes(){
+  $("routeList").innerHTML = ROUTES.map(r=>`
+    <button class="route ${r.color} ${state.routes.has(r.id)?"on":""}" data-id="${r.id}">
+      <span class="no">${r.no}</span>
+      <span class="rinfo">
+        <span class="rname">${r.from} ↔ ${r.to}</span>
+        <span class="rmeta">${r.note} · 정류장 ${r.stops.length}개</span>
+      </span>
+    </button>`).join("");
+  document.querySelectorAll(".route").forEach(el=>{
+    el.onclick = ()=>{
+      const id = el.dataset.id;
+      if(state.routes.has(id)){ if(state.routes.size>1) state.routes.delete(id); }
+      else state.routes.add(id);
+      renderRoutes();
+    };
+  });
+  $("go").disabled = state.routes.size===0;
+}
+function bindSeg(id, key, cb){
+  $(id).querySelectorAll("button").forEach(b=>{
+    b.onclick = ()=>{
+      $(id).querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on");
+      state[key] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v;
+      if(cb) cb();
+    };
+  });
+}
+const HINTS = {
+  easy:"보기에 노선상 멀리 떨어진 정류장이 나옵니다.",
+  normal:"보기에 인접 정류장과 먼 정류장이 섞여 나옵니다.",
+  hard:"보기가 모두 바로 앞뒤 구간의 정류장입니다."
+};
+bindSeg("segCount","count");
+bindSeg("segDiff","diff",()=>{ $("diffHint").textContent = HINTS[state.diff]; });
+renderRoutes();
+
+/* ================= 문제 생성 ================= */
+function makeQuestions(){
+  const pool = [];
+  ROUTES.filter(r=>state.routes.has(r.id)).forEach(r=>{
+    for(let i=0;i<r.stops.length-1;i++) pool.push({r,i});
+  });
+  shuffle(pool);
+  const picked = pool.slice(0, Math.min(state.count, pool.length));
+  return picked.map(({r,i})=>{
+    const answer = r.stops[i+1];
+    const others = [];
+    const near = [], far = [];
+    r.stops.forEach((s,j)=>{
+      if(s===answer || s===r.stops[i]) return;
+      (Math.abs(j-i)<=6 ? near : far).push(s);
+    });
+    const want = state.diff==="hard" ? [near,far] : state.diff==="easy" ? [far,near] : null;
+    if(want){
+      shuffle(want[0]); shuffle(want[1]);
+      others.push(...want[0], ...want[1]);
+    }else{
+      shuffle(near); shuffle(far);
+      others.push(near[0], far[0], near[1], far[1], ...near.slice(2), ...far.slice(2));
+    }
+    const opts = [answer];
+    for(const o of others){ if(opts.length>=4) break; if(o && !opts.includes(o)) opts.push(o); }
+    // 노선이 짧아 보기가 부족하면 다른 노선에서 보충
+    if(opts.length<4){
+      const all = shuffle(ROUTES.flatMap(x=>x.stops));
+      for(const o of all){ if(opts.length>=4) break; if(!opts.includes(o)) opts.push(o); }
+    }
+    return { route:r, idx:i, cur:r.stops[i], answer, opts:shuffle(opts),
+             prev:[r.stops[i-2], r.stops[i-1]].filter(Boolean) };
+  });
+}
+
+/* ================= 진행 ================= */
+function show(sec){ ["start","quiz","result"].forEach(s=>$(s).classList.toggle("hide", s!==sec)); }
+
+$("go").onclick = ()=>{
+  state.qs = makeQuestions();
+  state.i=0; state.score=0; state.combo=0; state.maxCombo=0; state.correct=0; state.wrongs=[];
+  show("quiz"); paint();
+};
+
+function paint(){
+  const q = state.qs[state.i];
+  state.locked = false;
+  $("hudLeft").textContent = `${state.i+1} / ${state.qs.length}`;
+  $("hudRight").textContent = `🔥 ${state.combo}연속 · ${state.score}점`;
+  $("prog").style.width = (state.i/state.qs.length*100)+"%";
+
+  const b = $("qBadge");
+  b.className = "badge " + (q.route.color||"");
+  b.textContent = `안양 ${q.route.no}번 · ${q.idx+1}번째 정류장`;
+
+  $("trail").innerHTML = q.prev.length
+    ? q.prev.map(s=>`<span>${s}</span><span class="dot"></span>`).join("")
+    : `<span>${q.route.from} 방면 출발</span><span class="dot"></span>`;
+  $("curStop").textContent = q.cur;
+  $("fb").textContent=""; $("fb").className="fb";
+
+  $("opts").innerHTML = q.opts.map((o,n)=>
+    `<button class="opt" data-v="${n}"><span class="k">${n+1}</span><span>${o}</span></button>`).join("");
+  document.querySelectorAll(".opt").forEach(el=>{ el.onclick = ()=>answer(el, q); });
+}
+
+function answer(el, q){
+  if(state.locked) return;
+  state.locked = true;
+  const picked = q.opts[+el.dataset.v];
+  const ok = picked === q.answer;
+  const buttons = [...document.querySelectorAll(".opt")];
+  buttons.forEach(b=>{
+    b.disabled = true;
+    const v = q.opts[+b.dataset.v];
+    if(v===q.answer) b.classList.add("ok");
+    else if(b===el) b.classList.add("no");
+    else b.classList.add("dim");
+  });
+
+  if(ok){
+    state.correct++; state.combo++;
+    state.maxCombo = Math.max(state.maxCombo, state.combo);
+    state.score += 100 + Math.min(state.combo-1,5)*20;
+    $("fb").className="fb g";
+    $("fb").innerHTML = `정답! <span>${state.combo}연속</span>`;
+  }else{
+    state.combo = 0;
+    state.wrongs.push({q, picked});
+    $("fb").className="fb r";
+    $("fb").innerHTML = `오답 <span>정답은 “${q.answer}”</span>`;
+  }
+  $("hudRight").textContent = `🔥 ${state.combo}연속 · ${state.score}점`;
+  setTimeout(()=>{
+    state.i++;
+    if(state.i >= state.qs.length) finish();
+    else paint();
+  }, ok?750:1450);
+}
+
+function finish(){
+  $("prog").style.width="100%";
+  const total = state.qs.length;
+  const acc = Math.round(state.correct/total*100);
+  $("rScore").innerHTML = `${state.score}<em>점</em>`;
+  $("rAcc").textContent = acc+"%";
+  $("rCorrect").textContent = `${state.correct}/${total}`;
+  $("rCombo").textContent = state.maxCombo;
+  $("rTitle").textContent =
+    acc===100 ? "완벽합니다. 안양 버스 마스터 🏅" :
+    acc>=80 ? "안양 토박이 수준인데요" :
+    acc>=60 ? "꽤 잘 아시네요" :
+    acc>=40 ? "조금만 더 타보면 됩니다" : "다음 정류장에서 내리셔도 됩니다";
+
+  if(state.wrongs.length===0){
+    $("reviewCard").classList.add("hide");
+  }else{
+    $("reviewCard").classList.remove("hide");
+    $("review").innerHTML = state.wrongs.map(({q,picked})=>`
+      <div class="rv">
+        <div class="q">${q.route.no}번 · ${q.cur} 다음은?</div>
+        <div class="a"><s>${picked}</s><b>→ ${q.answer}</b></div>
+      </div>`).join("");
+  }
+  show("result");
+}
+
+$("quit").onclick = ()=>{ if(state.i===0) show("start"); else finish(); };
+$("again").onclick = ()=>$("go").click();
+$("home").onclick = ()=>show("start");
+
+document.addEventListener("keydown", e=>{
+  if($("quiz").classList.contains("hide")) return;
+  const n = +e.key;
+  if(n>=1 && n<=4){
+    const el = document.querySelector(`.opt[data-v="${n-1}"]`);
+    if(el && !el.disabled) el.click();
+  }
+});
+</script>
+</body>
+</html>
